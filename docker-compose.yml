@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment: {POSTGRES_USER: "${POSTGRES_USER:-exam}", POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-exam}", POSTGRES_DB: "${POSTGRES_DB:-exam}"}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U exam"], interval: 5s, retries: 10}
+  redis:
+    image: redis:7
+    restart: unless-stopped
+  api:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment: {RUN_WORKERS_IN_API: "0"}
+    command: sh -c "alembic upgrade head && uvicorn backend.main:app --host 0.0.0.0 --port 8000 --workers 2"
+    depends_on: {db: {condition: service_healthy}, redis: {condition: service_started}}
+    volumes: [appdata:/data]
+    ports: ["127.0.0.1:8000:8000"]      # faqat shu kompyuterdan (cloudflared/Nginx orqali HTTPS beriladi)
+  worker:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    command: python -m backend.worker
+    depends_on: [api]
+    volumes: [appdata:/data]
+    deploy: {replicas: 2}
+  bot:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    command: python -m bot.main
+    depends_on: [api]
+    volumes: [appdata:/data]
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment: {TUNNEL_TOKEN: "${TUNNEL_TOKEN}"}
+    depends_on: [api]
+
+volumes: {pgdata: {}, appdata: {}}

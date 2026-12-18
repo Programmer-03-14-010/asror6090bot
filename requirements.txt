@@ -1,0 +1,18 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+pydantic>=2.6
+SQLAlchemy[asyncio]>=2.0.29
+asyncpg>=0.29
+aiosqlite>=0.20          # faqat testlar uchun
+alembic>=1.13
+redis>=5.0
+aiogram>=3.13
+opencv-python-headless>=4.9
+numpy>=1.26
+Pillow>=10.2
+pytesseract>=0.3.10      # ism OCR (tizimda tesseract-ocr o'rnatilgan bo'lishi kerak)
+openpyxl>=3.1
+reportlab>=4.1
+httpx>=0.27              # load test va API testlari
+# Ixtiyoriy (qo'lyozma OCR uchun yaxshiroq, og'ir): easyocr
